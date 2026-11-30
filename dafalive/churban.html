@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Churban and Shemitta</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../items/favicon_new/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;700&family=Assistant:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="dafalive.css">
+<style>
+/* Same shell as To'ah: year grid on the left, the Gemara/Rashi for the current stage on the right (below on phones). */
+:root{ --ch:#9b2a24; --ga:#6a3d9a; --yv:#c9a35b; --ok:#2e6e48; --sh:#2a2620; }
+#app{display:grid;grid-template-columns:1fr 430px;height:100%}
+main{overflow:auto;padding:18px 22px 28px;min-width:0}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow:auto;min-width:0}
+h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);margin:0 0 6px;font-weight:600}
+p{margin:0;line-height:1.55;font-size:14px}
+button[aria-pressed="true"]{background:var(--brass);color:#1a150f;border-color:var(--brass)}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.steps button{min-width:34px;padding:4px 8px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:0 0 12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:5px}
+.checks{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;min-height:30px}
+.checks span{font-size:13px;padding:4px 10px;border-radius:14px;border:1px solid var(--line)}
+.checks .y{background:rgba(46,110,72,.25);border-color:var(--ok)}
+.checks .n{background:rgba(155,42,36,.25);border-color:var(--ch)}
+
+/* year grid: 7 columns = the 7 years of a shavua, right to left */
+#wrap{position:relative;max-width:760px}
+#heads,#grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;direction:rtl}
+#heads{margin-bottom:5px;font-size:11px;color:var(--muted);text-align:center;font-family:var(--serif)}
+.yr{position:relative;aspect-ratio:1/0.56;display:flex;flex-direction:column;justify-content:space-between;padding:4px 6px;
+  background:#1f1a16;border:1px solid var(--line);border-radius:5px;overflow:hidden;transition:opacity .3s}
+.yr.sh{background:var(--sh)}
+.yr.ms{border-color:#6b5a3c}
+.yr.glow{box-shadow:0 0 0 2px var(--brass) inset}
+.yr .n{font-family:var(--serif);font-size:16px;line-height:1}
+.yr .n small{font:400 10px var(--sans);color:var(--muted);margin-inline-start:4px}
+.yr.yov{background:linear-gradient(160deg,#5a4520,#3a2d17);border-color:var(--yv)}
+.yr.yov .n{color:#f6dfa8}
+.yr.yov .n small.nv{display:block;margin:3px 0 0;font:700 12px var(--serif);color:#f6dfa8}
+.yr.cnt{background-image:linear-gradient(rgba(201,163,91,.13),rgba(201,163,91,.13))}
+/* count arrows: from the year counted from to the year it lands on, labeled with the count */
+#arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
+#arrows path{fill:none;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 1px 2px #000)}
+.alab{position:absolute;z-index:3;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;
+  font:700 12px var(--sans);color:#fff;background:#15120fe6;border:1px solid;border-radius:10px;padding:2px 8px}
+/* stage list in the sidebar; the open stage shows its Gemara, Rashi and explanation */
+#stages{list-style:none;margin:0;padding:0}
+#stages li{border-bottom:1px solid var(--line)}
+#stages .hd{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:0;padding:10px 18px;align-items:baseline}
+#stages .hd:hover{background:#26201a}
+#stages .num{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--muted)}
+#stages .t small{display:block;font-weight:400;font-size:11px;color:var(--muted);letter-spacing:.04em}
+#stages li.on .hd{background:#3a2f20;box-shadow:inset 3px 0 0 var(--brass)}
+#stages li.on .num{background:var(--brass);border-color:var(--brass);color:#1a150f}
+#stages li.on .t{color:var(--brass)}
+#stages .bd{padding:4px 18px 14px;display:flex;flex-direction:column;gap:8px}
+/* markers float above the grid and glide from year to year */
+.mk{position:absolute;box-sizing:border-box;pointer-events:none;border-radius:6px;transition:left .6s ease,top .6s ease,opacity .3s;
+  display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;font:700 11px var(--serif);color:#fff;text-shadow:0 1px 2px #000}
+#mCh{border:3px solid var(--ch);background:rgba(155,42,36,.35)}
+#mGa{border:3px solid var(--ga);background:rgba(106,61,154,.35)}
+#mKb{border:3px solid #3fa89a;background:rgba(63,168,154,.3)}
+#mNb{border:3px solid #b8863b;background:rgba(184,134,59,.3)}
+#mNd{border:2px dashed #f6dfa8}
+#mNd span{background:#000a;padding:0 4px;border-radius:3px;font-size:10px}
+.hint{font-size:12px;color:var(--muted);margin-top:10px;max-width:760px;line-height:1.5}
+.ex b{color:var(--brass);font-weight:600}
+#mini{display:none;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--panel);border-top:1px solid var(--brass);
+  padding:8px 16px calc(8px + env(safe-area-inset-bottom));font-size:14px;line-height:1.35;align-items:center;gap:10px}
+#mini div{flex:1}
+@media (max-width:900px){
+  #app{grid-template-columns:1fr;height:auto}
+  main{padding:14px 16px 20px}
+  aside{border-left:0;border-top:1px solid var(--line)}
+  .yr{padding:2px 3px;aspect-ratio:1/0.85}
+  .yr .n{font-size:13px}
+  .yr .n small{display:none}
+  .mk{font-size:9px}
+  #mNd span{display:none}
+  button{min-height:36px}
+  body{padding-bottom:62px}
+  body #mini{display:flex}
+}
+</style>
+
+<div id="app">
+  <main>
+    <a class="dl-back" href="./">← DafAlive</a>
+    <div class="eyebrow">Arachin 12a · Rabbi Yosi's Baraita</div>
+    <h1 class="he" style="text-align:left;direction:ltr">כְּשֶׁחָרַב הַבַּיִת בָּרִאשׁוֹנָה… מוֹצָאֵי שְׁבִיעִית הָיְתָה</h1>
+    <p class="muted" style="margin:6px 0 14px;max-width:760px">Was the first Beis Hamikdash destroyed in the year right after a shemitta? Each square is a year. Each row is a <i>shavua</i> of 7 years, read right to left, and the 7th (shaded) is shemitta. The <b>yovel</b> on which Yechezkel received his prophecy stays fixed. Step through the Gemara and watch the churban and the exile move around it.</p>
+    <div class="bar steps"><button id="prev" aria-label="Previous stage">◀</button><button id="next" aria-label="Next stage">▶</button><b id="cur"></b></div>
+    <div class="checks" id="checks" aria-live="polite"></div>
+    <div class="legend">
+      <span><i style="background:var(--ch)"></i>חורבן</span>
+      <span><i style="background:var(--ga)"></i>גלות יהויכין (Yechezkel's exile)</span>
+      <span><i style="background:#b8863b"></i>מלך נבוכדנצר (his 1st year)</span>
+      <span><i style="background:#3fa89a"></i>כיבוש יהויקים (Nevuchadnetzar conquers Yehoyakim)</span>
+      <span><i style="background:var(--yv)"></i>יובל (anchored)</span>
+      <span><i style="border:2px dashed #f6dfa8"></i>Where the yovel of Yechezkel's prophecy would have to be</span>
+      <span><i style="background:var(--sh);border:1px solid var(--line)"></i>שמיטה</span>
+    </div>
+    <div id="wrap">
+      <div id="heads"></div>
+      <div id="grid"></div>
+      <div class="mk" id="mCh">חורבן</div>
+      <div class="mk" id="mGa">גלות</div>
+      <div class="mk" id="mKb">כיבוש יהויקים</div>
+      <div class="mk" id="mNb">מלך נבוכדנצר</div>
+      <div class="mk" id="mNd"><span>יובל?</span></div>
+      <svg id="arrows" aria-hidden="true"><defs>
+        <marker id="ah-ch" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff7a6e"/></marker>
+        <marker id="ah-kb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6fd3c1"/></marker>
+        <marker id="ah-ga" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c9a2f2"/></marker>
+      </defs><g></g></svg>
+      <div id="alabs"></div>
+    </div>
+    <p class="hint">Tinted squares are the years an arrow counts. Use ← → to step.</p>
+  </main>
+  <div id="mini"><button id="mPrev" aria-label="Previous stage">◀</button><div id="mTxt"></div><button id="mNext" aria-label="Next stage">▶</button></div>
+
+  <aside>
+    <div class="head">
+      <div class="eyebrow">The sugya, step by step</div>
+      <h1>Was the first churban מוצאי שביעית?</h1>
+    </div>
+    <ol id="stages"></ol>
+    <div class="foot">Text: Bavli Arachin 12a and Rashi there, via <a href="https://www.sefaria.org/Arakhin.12a" target="_blank" rel="noopener">Sefaria</a>. Years are numbered inside the yovel cycle (1–49, then the yovel). King-year labels follow Seder Olam as Rashi brings it. A learning aid, not a chronology.</div>
+  </aside>
+</div>
+
+<script type="module">
+import { heNum } from './dafalive.js';
+// Positions 1..49 = years of the yovel cycle, 50 = the yovel (anchored, its own row).
+const YOV = 50;
+const G = s => `<blockquote class="he">${s}</blockquote>`;
+const R = (h, s) => `<blockquote class="he"><b>${h}</b> - ${s}</blockquote>`;
+
+const STAGES = [
+  { ref:'12a · Rabbi Yosi', title:'The claim: the churban was in a מוצאי שביעית',
+    gem: G('רַבִּי יוֹסֵי אוֹמֵר: מְגַלְגְּלִין זְכוּת לְיוֹם זַכַּאי וְחוֹבָה לְיוֹם חַיָּיב. אָמְרוּ: כְּשֶׁחָרַב הַבַּיִת בָּרִאשׁוֹנָה, אוֹתוֹ הַיּוֹם תִּשְׁעָה בְּאָב הָיָה, וּמוֹצָאֵי שַׁבָּת הָיָה, וּמוֹצָאֵי שְׁבִיעִית הָיְתָה…'),
+    rashi: '<p class="muted">(no Rashi needed yet)</p>',
+    ex: 'A <b>מוצאי שביעית</b> is the year right after a shemitta: the first year of a new shavua. On the grid that is the right-hand column (outlined). Rabbi Yosi says the first churban fell in one of those years. The rest of the sugya checks this against a date in Yechezkel.',
+    glow: true, checks: [] },
+
+  { ref:'12a · The question', title:'Yechezkel\'s prophecy came on a yovel, "14 years after the city was struck"',
+    gem: G('בָּרִאשׁוֹנָה, בְּמוֹצָאֵי שְׁבִיעִית מִי מַשְׁכַּחַתְּ לַהּ? וְהָכְתִיב: ״בְּעֶשְׂרִים וְחָמֵשׁ שָׁנָה לְגָלוּתֵנוּ, בְּרֹאשׁ הַשָּׁנָה בֶּעָשׂוֹר לַחֹדֶשׁ, בְּאַרְבַּע עֶשְׂרֵה שָׁנָה אַחַר אֲשֶׁר הוּכְּתָה הָעִיר״! אֵיזוֹ הִיא שָׁנָה שֶׁרֹאשׁ הַשָּׁנָה בֶּעָשׂוֹר לַחֹדֶשׁ? הֱוֵי אוֹמֵר: זֶה יוֹבֵל.'),
+    rashi: R('יובל', 'ראש השנה שלה ביום הכפורים דתוקעין ב"ד בשופר ונפטרים עבדים לבתיהן… אלמא שנת היובל הוה בשנת י"ד לחורבן הבית וקס"ד בהדי שתא דחורבן קאמר ויובל הוא לעולם במוצאי שביעית דשנת מ"ט שביעית היא'),
+    ex: 'A year whose "Rosh Hashana" is on the 10th of Tishrei is a <b>yovel</b> (it begins with the shofar on Yom Kippur). So the yovel is our anchor. The Gemara first assumes "14th year" <b>counts the churban year itself</b> as year 1. Counting back 14 from the yovel puts the churban in year 37: the <b>2nd</b> year of the shavua, not מוצאי שביעית.',
+    ch:37, arrows:[[37,50,'14th year, counting the churban year',1]], checks:[['Churban in מוצאי שביעית', false], ['Yovel is the 14th year', true]] },
+
+  { ref:'12a · The question', title:'Put it in מוצאי שביעית and the count breaks',
+    gem: G('וְאִי סָלְקָא דַעְתָּךְ בְּחַד בְּשָׁבוּעַ חֲרוּב, מֵחַד בְּשָׁבוּעַ לְחַד בְּשָׁבוּעַ — תַּמְנֵי, לְחַד בְּשָׁבוּעַ אַחֲרִינָא — חֲמֵשׁ עֶשְׂרֵה הָוְויָין.'),
+    rashi: R('ואי ס"ד במוצאי שביעית חרוב', 'היכי משכחת לה י"ד לבהדי דתיהוי במוצאי שביעית אחד בשבוע וכו׳'),
+    ex: 'Try it the other way: put the churban in year 36, a real מוצאי שביעית. Counting the churban year, the next "first of a shavua" is the 8th year and the one after is the <b>15th</b>. The yovel would be the 15th year, and the pasuk says 14.',
+    ch:36, need:49, arrows:[[36,50,'15th year, counting the churban year',1]], checks:[['Churban in מוצאי שביעית', true], ['Yovel is the 14th year', false]] },
+
+  { ref:'12a · Ravina', title:'Ravina: 14 years after the year the city was struck',
+    gem: G('אָמַר רָבִינָא: בְּאַרְבַּע עֶשְׂרֵה שָׁנָה אַחַר שָׁנָה שֶׁהוּכְּתָה הָעִיר.'),
+    rashi: R('אחר שנה', 'וכי חשבת ט"ו שנים משנת היובל למפרע משכחת חורבן במוצאי שביעית שהיא שנת ל"ו למנין יובל זה'),
+    ex: 'Ravina reads the pasuk as 14 years <b>after</b> the churban year, not counting it. Now the churban sits in year 36, the first of the 6th shavua, and the yovel is exactly the 14th year after. Both fit.',
+    ch:36, arrows:[[37,50,'14 years, starting the year after',1]], checks:[['Churban in מוצאי שביעית', true], ['Yovel is the 14th year after', true]] },
+
+  { ref:'12a · Challenge to Ravina', title:'Then "the 25th year of our exile" comes out 26',
+    gem: G('אִי הָכִי, ״בְּעֶשְׂרִים וְחָמֵשׁ שָׁנָה״? עֶשְׂרִים וָשֵׁשׁ הָוְיָין! דְּאָמַר מָר: גָּלוּ בְּשֶׁבַע, גָּלוּ בִּשְׁמוֹנֶה. גָּלוּ בִּשְׁמוֹנֶה עֶשְׂרֵה, גָּלוּ בִּתְשַׁע עֶשְׂרֵה. מִשַּׁב וְעַד תַּמְנֵי סְרֵי — חַד סְרֵי, וַחֲמֵשׁ עֶשְׂרֵה — עֶשְׂרִים וְשֵׁית הָוְיָא!'),
+    rashi: R('אי הכי', 'דבשנת ט"ו לחורבן הוי ההיא נבואה כ"ו לגלות יהויכין הואי') + R('משב ועד תמני סרי', 'משנה שביעית שהוא גלות יחזקאל עד תמני סרי שהוא חורבן הבית חד סרי לבהדי שתא דגלה בה יחזקאל ולבר משנת החורבן… וחמיסר דמחורבן ועד יובל עם שנת החורבן ושנת היובל אשתכח דכ"ו הוו'),
+    ex: 'Yechezkel was exiled with Yehoyachin in year 7 (of Nevuchadnetzar\'s conquest of Yehoyakim), and the churban was in year 18: 11 years later. So the exile is in cycle year 25. Count from the exile year to the yovel, including it, and you get <b>26</b>. But Yechezkel calls it the 25th year of our exile.',
+    ch:36, ga:25, arrows:[[25,50,'26th year, counting the exile year',1],[37,50,'14 years, starting the year after',1]], kb:19, kbArrows:[[19,25,'7th year of the <bdi>כיבוש</bdi>',1,'kb'],[19,36,'18th year of the <bdi>כיבוש</bdi>',1,'kb']], checks:[['Churban in מוצאי שביעית', true], ['25th year of exile', false]] },
+
+  { ref:'12a · Ravina answers', title:'"And does it work for you?"',
+    gem: G('אָמַר לָךְ רָבִינָא: וּלְדִידָךְ מִי נִיחָא? מִכְּדֵי גָּלוּ נָמֵי בִּתְשַׁע עֶשְׂרֵה, מִשַּׁב וְעַד תְּשַׁסְרֵי — תַּרְתֵּי סְרֵי, וְאַרְבַּע סְרֵי — עֶשְׂרִים וְשֵׁית הָוְיָין!'),
+    rashi: R('מכדי גלו נמי בי"ט', 'דס"ד דהאי מתרץ דג׳ גליות הוו… וכי מנית נמי ארביסר לבהדי שנת חורבן ושנת היובל משכחת לה עשרין ושית בגלות יהויכין שהיתה בשנת שבע ולבהדי שתא דגלו בה'),
+    ex: 'Ravina turns it around. You (the first reading) counted the churban year in the 14, so your churban is year 37. But there was also an exile in year 19, the last one, which is the churban. That puts the exile 12 years earlier, in year 25 again. Count it in and you also get <b>26</b>.',
+    ch:37, ga:25, arrows:[[25,50,'26th year, counting the exile year',1],[37,50,'14th, counting it',1]], kb:19, kbArrows:[[19,25,'7th year of the <bdi>כיבוש</bdi>',1,'kb'],[19,37,'19th year of the <bdi>כיבוש</bdi>',1,'kb']], checks:[['Churban in מוצאי שביעית', false], ['25th year of exile', false]] },
+
+  { ref:'12a · Ravina answers', title:'Don\'t count the year they were exiled',
+    gem: G('אֶלָּא מַאי אִית לָךְ לְמֵימַר? לְבַר מִשַּׁתָּא דִּגְלוֹ בַּהּ. לְדִידִי נָמֵי — לְבַר מִשַּׁתָּא דִּגְלוֹ בַּהּ.'),
+    rashi: R('אלא מאי אית לך למימר', 'האי דקאמר יחזקאל בעשרים וחמש לגלותנו') + R('לבר משתא דגלו בה', 'יהויכין ויחזקאל'),
+    ex: 'Everyone must say "25 years of our exile" doesn\'t count the year of the exile itself, the same way Ravina doesn\'t count the churban year. Back to Ravina\'s layout: exile in 25, churban in 36, and the yovel is the <b>25th</b> year after the exile.',
+    ch:36, ga:25, arrows:[[26,50,'25 years, starting the year after the exile',1,'ga'],[37,50,'14 years, starting the year after',1]], kb:19, kbArrows:[[19,25,'7th year of the <bdi>כיבוש</bdi>',1,'kb'],[19,36,'18th year of the <bdi>כיבוש</bdi>',1,'kb']], checks:[['Churban in מוצאי שביעית', true], ['Yovel 14 years after', true], ['25th year of exile', true]] },
+
+  { ref:'12a · Still a problem', title:'But the exile in year 19 is still hard for Ravina',
+    gem: G('מִכׇּל מָקוֹם, תְּשַׁסְרֵי לְרָבִינָא קַשְׁיָא!'),
+    rashi: R('מ"מ תשסרי לרבינא קשיא', 'דהא ודאי בגלות האחרון היה החורבן וכיון דאמר רבינא חמיסרי שנים עד היובל ומגלות יהויכין ועד שנת חורבן שהוא בי"ט הוו חד סרי לבר משתא דגלו בה ולבר שנת החורבן וחמיסרי הא עשרין ושית'),
+    ex: 'The churban was surely with the last exile, year 19. Keep the churban in 36 (Ravina) and the exile has to move back 12 years, to year 24. Even without counting the exile year, it comes out <b>26</b> again.',
+    ch:36, ga:24, arrows:[[25,50,'26 years, starting the year after the exile',1,'ga'],[37,50,'14 years, starting the year after',1]], kb:18, kbArrows:[[18,24,'7th year of the <bdi>כיבוש</bdi>',1,'kb'],[18,36,'19th year of the <bdi>כיבוש</bdi>',1,'kb']], checks:[['Churban in מוצאי שביעית', true], ['25th year of exile', false]] },
+
+  { ref:'12a · The answer', title:'There were only two exiles, counted two ways',
+    gem: G('מִי סָבְרַתְּ שָׁלֹשׁ גָּלִיּוֹת הֲוַי? גָּלוּ בְּשֶׁבַע לְכִיבּוּשׁ יְהוֹיָקִים, שֶׁהִיא שְׁמוֹנֶה לִנְבוּכַדְנֶצַּר, גָּלוּ בִּשְׁמוֹנֶה עֶשְׂרֵה לְכִיבּוּשׁ יְהוֹיָקִים, שֶׁהִיא תְּשַׁע עֶשְׂרֵה לִנְבוּכַדְנֶצַּר. דְּאָמַר מָר: שָׁנָה רִאשׁוֹנָה כִּיבֵּשׁ נִינְוֵה, שְׁנִיָּה עָלָה וְכִיבֵּשׁ יְהוֹיָקִים.'),
+    rashi: R('מי סברת ג׳ גליות הוו', 'דחד גלות הוה דבשמונה עשר לכיבוש יהויקים הוו חרבות ירושלים שהיא תשעה עשר לנבוכדנצר הלכך משב ועד תשעה עשר לבר משתא דגלו בה יהויכין ויחזקאל ולבר שנת החורבן וט"ו עם שנת החורבן ושנת היובל הרי כ"ה'),
+    ex: '"7 and 8" are one exile and "18 and 19" are one exile: the same years, counted from Yehoyakim\'s conquest or from Nevuchadnetzar\'s reign (he conquered Yehoyakim in his 2nd year). So the exile is in 25, the churban in 36, 11 years apart. Everything fits: the churban is <b>מוצאי שביעית</b>, the yovel is 14 years after it and 25 years after the exile.',
+    ch:36, ga:25, arrows:[[26,50,'25 years, starting the year after the exile',1,'ga'],[37,50,'14 years, starting the year after',1]], kb:19, kbArrows:[[19,25,'7th of the <bdi>כיבוש</bdi> = 8th of Nevuchadnetzar',1,'kb'],[19,36,'18th of the <bdi>כיבוש</bdi> = 19th of Nevuchadnetzar',1,'kb']], checks:[['Churban in מוצאי שביעית', true], ['Yovel 14 years after', true], ['25th year of exile', true]] },
+
+];
+
+// cycle year shown in a cell, and where the cell sits (row, column from the right)
+function place(p){
+  return p === YOV ? { y: 0, row: 8, col: 1 } : { y: p, row: Math.ceil(p / 7), col: (p - 1) % 7 + 1 };
+}
+// self-check: the yovel cell never moves, and the churban checks match the grid
+STAGES.forEach((s, i) => { if (s.ch && s.checks[0]) console.assert((place(s.ch).col === 1) === s.checks[0][1], `stage ${i + 1}: מוצאי שביעית check`); });
+
+const $ = id => document.getElementById(id);
+$('heads').innerHTML = ['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ז׳ שמיטה'].map((t, i) => `<div>${i ? t : 'א׳ מוצאי שביעית'}</div>`).join('');
+const cells = [];
+for (let p = 1; p <= YOV; p++){
+  const c = document.createElement('div');
+  c.className = 'yr'; c.innerHTML = '<span class="n"></span>';
+  $('grid').append(c); cells[p] = c;
+}
+let cur = 0;
+
+function render(){
+  const s = STAGES[cur];
+  $('cur').textContent = `${cur + 1}/${STAGES.length} · ${s.title}`;
+  $('checks').innerHTML = s.checks.map(([t, ok]) => `<span class="${ok ? 'y' : 'n'}">${ok ? '✓' : '✗'} ${t}</span>`).join('');
+
+  const arrows = s.arrows || [];
+  const counted = p => arrows.some(([f, t,, inc]) => p >= (inc ? f : f + 1) && p <= t);
+  for (let p = 1; p <= YOV; p++){
+    const c = cells[p], { y, row, col } = place(p), yov = p === YOV;
+    c.style.gridRow = row; c.style.gridColumn = col;
+    c.className = 'yr' + (yov ? ' yov' : '') + (col === 7 ? ' sh' : '') + (col === 1 ? ' ms' : '') + (s.glow && col === 1 ? ' glow' : '')
+      + (counted(p) ? ' cnt' : '');
+    c.querySelector('.n').innerHTML = yov ? 'יובל<small class="nv">נבואת יחזקאל</small>' : `${heNum(y)}<small>${y}</small>`;
+    c.title = yov ? "The yovel of Yechezkel's prophecy" : `Year ${y} of the yovel cycle`;
+  }
+  mark($('mKb'), s.kb); mark($('mNb'), s.kb && s.kb - 1); mark($('mCh'), s.ch); mark($('mGa'), s.ga); mark($('mNd'), s.need && s.need !== YOV ? s.need : 0);
+  drawArrows([...arrows, ...(s.kbArrows || [])], s);
+
+  $('stages').innerHTML = STAGES.map((t, i) => `<li class="${i === cur ? 'on' : ''}">
+    <button class="hd" data-i="${i}" aria-expanded="${i === cur}"><span class="num">${i + 1}</span><span class="t"><small>${t.ref}</small>${t.title}</span></button>
+    ${i === cur ? `<div class="bd"><h2>Gemara</h2>${t.gem}<h2>Rashi</h2>${t.rashi}<h2>What's happening</h2><p class="ex">${t.ex}</p></div>` : ''}</li>`).join('');
+  if (matchMedia('(min-width:901px)').matches) $('stages').children[cur].scrollIntoView({ block: 'nearest' });   // phones: don't yank the page down
+  $('mTxt').innerHTML = `<b>${cur + 1}/${STAGES.length}</b> ${s.title}`;
+}
+
+// markers sit on top of a cell and glide to the next stage's cell
+// (מלך נבוכדנצר sits one year before כיבוש יהויקים: he conquered Yehoyakim in his 2nd year)
+function mark(el, p){
+  if (!p){ el.style.opacity = 0; return; }
+  const c = cells[p];
+  Object.assign(el.style, { opacity: 1, left: c.offsetLeft + 'px', top: c.offsetTop + 'px', width: c.offsetWidth + 'px', height: c.offsetHeight + 'px' });
+}
+
+// one curved arrow per count: from the year counted from to where it lands, with the count written on it.
+// Colored by what it counts from (churban red, exile purple). Curves bulge left so two arrows into the yovel don't overlap.
+function drawArrows(arrows, s){
+  const ctr = p => { const c = cells[p]; return [c.offsetLeft + c.offsetWidth / 2, c.offsetTop + c.offsetHeight / 2, c.offsetHeight / 2 + 2]; };
+  let svg = ''; const labs = [];
+  arrows.forEach(([f, t, label,, kd], i) => {
+    const [x1, y1, r1] = ctr(f), [x2, y2, r2] = ctr(t), dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    let [px, py] = [-dy / len, dx / len]; if (px > 0) [px, py] = [-px, -py];     // perpendicular, pointing left
+    const k = Math.max(40, len * (0.22 + 0.16 * i)), cx = (x1 + x2) / 2 + px * k, cy = (y1 + y2) / 2 + py * k;
+    const cut = (x, y, r) => { const l = Math.hypot(cx - x, cy - y); return [x + (cx - x) / l * r, y + (cy - y) / l * r]; };
+    const [sx, sy] = cut(x1, y1, r1), [ex, ey] = cut(x2, y2, r2);
+    const kind = kd || (f === s.ga ? 'ga' : 'ch'), col = {ga:'#c9a2f2', ch:'#ff7a6e', kb:'#6fd3c1'}[kind];
+    svg += `<path d="M${sx} ${sy}Q${cx} ${cy} ${ex} ${ey}" stroke="${col}"${kind === 'kb' ? ' stroke-dasharray="7 5"' : ''} marker-end="url(#ah-${kind})"/>`;
+    const at = t => [(1-t)*(1-t)*sx + 2*(1-t)*t*cx + t*t*ex + px * 18, (1-t)*(1-t)*sy + 2*(1-t)*t*cy + t*t*ey + py * 18];
+    labs.push({ label, col, at });
+  });
+  document.querySelector('#arrows g').innerHTML = svg;
+  // labels slide along their own arrow until they stop overlapping the ones already placed
+  $('alabs').innerHTML = '';
+  const placed = [], hit = (a, b) => a.left < b.right + 4 && b.left < a.right + 4 && a.top < b.bottom + 3 && b.top < a.bottom + 3;
+  for (const { label, col, at } of labs){
+    const el = document.createElement('div');
+    el.className = 'alab'; el.style.borderColor = col; el.innerHTML = label; $('alabs').append(el);
+    let box;
+    for (const t of [.5, .38, .62, .27, .73, .18, .82, .1, .9]){
+      const [x, y] = at(t); el.style.left = x + 'px'; el.style.top = y + 'px';
+      box = el.getBoundingClientRect();
+      if (!placed.some(b => hit(box, b))) break;
+    }
+    placed.push(box);
+  }
+}
+
+const go = i => { cur = Math.max(0, Math.min(STAGES.length - 1, i)); render(); };
+$('prev').onclick = () => go(cur - 1); $('next').onclick = () => go(cur + 1);
+$('stages').onclick = e => { const b = e.target.closest('.hd'); if (b) go(+b.dataset.i); };
+$('mPrev').onclick = () => go(cur - 1); $('mNext').onclick = () => go(cur + 1);
+addEventListener('keydown', e => { if (e.target.closest('input,textarea')) return; if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
+addEventListener('resize', render);
+render();
+</script>
