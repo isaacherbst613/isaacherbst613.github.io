@@ -16,7 +16,7 @@ export const VIZ = [
     kind: 'Interactive calendar', dapim: ['Arakhin 8a', 'Arakhin 8b'], source: 'Mishna Arachin 2:1',
   },
   {
-    id: 'motzaei-sheviis', href: 'motzaei-sheviis.html', added: '2026-11',
+    id: 'churban-rishon-motzaei-sheviis', href: 'churban-rishon-motzaei-sheviis.html', added: '2026-11',
     title: 'Churban and Shemitta', he: 'מוצאי שביעית היתה',
     blurb: "Was the first Beis Hamikdash destroyed right after a shemitta? A year-by-year grid anchored on the yovel when Yechezkel received his prophecy: step through the Gemara and watch the churban and the exile move.",
     kind: 'Interactive timeline', dapim: ['Arakhin 12a'], source: 'Bavli Arachin 12a',
