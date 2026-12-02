@@ -471,23 +471,6 @@
         requestAnimationFrame(mjTick);
     }
 
-    /* ---------- say hi ---------- */
-
-    function sayHi() {
-        if (window.HubSpotConversations && window.HubSpotConversations.widget) {
-            window.HubSpotConversations.widget.open();
-            toast("chat's open — go on, type something");
-        } else {
-            toast("chat's still waking up — LinkedIn works too!");
-            window.open("https://www.linkedin.com/in/isaac-herbst-712001207/", "_blank", "noopener");
-        }
-    }
-    document.getElementById("sayHiBtn").addEventListener("click", sayHi);
-    document.getElementById("sayHiBig").addEventListener("click", function (e) {
-        burst(e.clientX, e.clientY, 50, 1.3);
-        sayHi();
-    });
-
     /* ---------- toy chest: bubble wrap ---------- */
 
     var bubbleGrid = document.getElementById("bubbleGrid");
