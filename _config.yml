@@ -1,5 +1,5 @@
 # GitHub Pages builds this site with Jekyll.
-# Only files that start with front matter (the blog) are processed;
+# Only files that start with front matter (the thoughts page) are processed;
 # every other page is copied as-is.
 title: Isaac Herbst
-permalink: /blog/:year/:month/:day/:title/
+permalink: /thoughts/:year/:month/:day/:title/

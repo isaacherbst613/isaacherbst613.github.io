@@ -1,4 +1,4 @@
-/* Blog pages (built by Jekyll from _layouts/). Shared tokens live in site.css. */
+/* Thoughts pages (built by Jekyll from _layouts/). Shared tokens live in site.css. */
 
 .meta, .date, .posts time { font: 400 11px "JetBrains Mono", monospace; letter-spacing: .04em; color: var(--muted); }
 
@@ -20,6 +20,7 @@
 }
 .posts .t { font-size: 1.05rem; transition: transform .5s var(--ease); }
 .posts a:hover .t, .posts a:focus-visible .t { transform: translateX(6px); }
+.intro { color: var(--muted); line-height: 1.55; margin: -1.5rem 0 2.5rem; }
 .empty { color: var(--muted); }
 @media (max-width: 30rem) { .posts a { grid-template-columns: 1fr; gap: .3rem; } }
 

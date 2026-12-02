@@ -12,7 +12,9 @@ To publish a post:
 2. Change the `title` above (and `description`, or delete that line).
 3. Write in Markdown and push to `main`. GitHub Pages builds it in about a minute.
 
-It shows up at `/blog/2026/12/02/short-slug/` and at the top of `/blog/`.
+It shows up at `/thoughts/2026/12/02/short-slug/` and at the top of `/thoughts/`.
+
+The title is optional. Leave it out and the file name becomes the title (`short-slug` → "Short Slug"). Short is fine; a thought can be two lines.
 
 ## Things that work
 

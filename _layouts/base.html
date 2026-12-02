@@ -16,7 +16,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% if page.title %}{{ page.title }} · {% endif %}Isaac Herbst</title>
     {% assign summary = page.description | default: page.excerpt | strip_html | strip_newlines | truncate: 160 %}
-    <meta name="description" content="{{ summary | default: 'Writing by Isaac Herbst.' | escape }}">
+    <meta name="description" content="{{ summary | default: 'Thoughts from Isaac Herbst.' | escape }}">
     <link rel="apple-touch-icon" sizes="180x180" href="/items/favicon_new/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/items/favicon_new/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/items/favicon_new/favicon-16x16.png">
@@ -39,7 +39,7 @@
 
     <header class="top">
         <a class="logo" href="/" aria-label="Isaac Herbst, home"><span class="b1" aria-hidden="true">}</span><span class="cur" aria-hidden="true"></span><span class="b2" aria-hidden="true">{</span></a>
-        <a class="ln" href="/blog/">writing</a>
+        <a class="ln" href="/thoughts/">thoughts</a>
     </header>
 
     <main class="blog">
