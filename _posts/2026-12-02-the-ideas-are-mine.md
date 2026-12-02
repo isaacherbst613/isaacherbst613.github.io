@@ -21,6 +21,14 @@ This post started as one sentence. Typos and all. Everything else began as a dra
 
 ## Not your thing?
 
-Totally fair. I'm not going to try to talk you out of it.
+Totally fair. It's honestly not my thing either lol.
 
 But here's a thought: paste this into your own chatbot and ask it for the summary. My AI writes it, your AI shrinks it, and the idea in the middle (which was mine the whole time) still gets to you.
+
+## Plot twist
+
+This was never really about blogging. It's pretty much how I think about writing code these days, too.
+
+I don't really care who did the typing. Let the AI write all of it, honestly. But by the time it's done, you should know how it got done. Why it works, what it touches, why it's built that way and not some other way. Ideally you even agree with it.
+
+Because if someone asks how it works and the answer is "Claude did it"… they could've just asked Claude themselves and cut out the middleman.
