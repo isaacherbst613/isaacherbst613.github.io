@@ -13,7 +13,7 @@ It usually starts as a rant in my head. I dump it on Claude the way I'd tell a f
 
 Claude writes a draft. Then I argue with it. I cut stuff and keep editing until I find myself agreeing with myself.
 
-So yes, the phrasing got some help. But the thinking is mine, and I read every word before you did.
+So yes, the typing got some help. But the thinking is mine. I may not have read every line, but I can stand behind every one of them.
 
 ## Case in point
 
@@ -27,8 +27,10 @@ But here's a thought: paste this into your own chatbot and ask it for the summar
 
 ## Plot twist
 
-This was never really about blogging. It's pretty much how I think about writing code these days, too.
+This was never really about blogging.
 
-I don't really care who did the typing. Let the AI write all of it, honestly. But by the time it's done, you should know how it got done. Why it works, what it touches, why it's built that way and not some other way. Ideally you even agree with it.
+Scroll back up and read it again, but think code instead of posts. Still works. That's pretty much how I think about writing software these days.
+
+Let the AI type all of it, honestly. Just make sure the thinking is yours. Know why it works, what it touches, and why it's built that way and not some other way. Ideally you even agree with it.
 
 Because if someone asks how it works and the answer is "Claude did it"… they could've just asked Claude themselves and cut out the middleman.
